@@ -30,6 +30,11 @@ const Shows = (() => {
     return `${MONTHS[d.getMonth()]} ${d.getDate()}`;
   }
 
+  function formatFullDate(dateStr) {
+    const d = parseDate(dateStr);
+    return `${WEEKDAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+  }
+
   function getWeekday(dateStr) {
     return WEEKDAYS[parseDate(dateStr).getDay()];
   }
@@ -40,6 +45,27 @@ const Shows = (() => {
 
   function getMonth(dateStr) {
     return MONTHS[parseDate(dateStr).getMonth()];
+  }
+
+  function isInThisWeek(dateStr) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const day = today.getDay();
+    const diff = today.getDate() - day + (day === 0 ? -6 : 1);
+    const weekStart = new Date(today);
+    weekStart.setDate(diff);
+    weekStart.setHours(0, 0, 0, 0);
+    const weekEnd = new Date(weekStart);
+    weekEnd.setDate(weekStart.getDate() + 6);
+    weekEnd.setHours(23, 59, 59, 999);
+    const d = parseDate(dateStr);
+    return d >= weekStart && d <= weekEnd;
+  }
+
+  function isInThisMonth(dateStr) {
+    const today = new Date();
+    const d = parseDate(dateStr);
+    return d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth();
   }
 
   // Get ISO week number for grouping
@@ -85,6 +111,20 @@ const Shows = (() => {
     return Object.entries(groups).sort((a, b) => a[0].localeCompare(b[0]));
   }
 
+  const state = {
+    shows: [],
+    showsById: new Map(),
+    filters: {
+      filter: 'all',
+      query: ''
+    },
+    controlsReady: false,
+    showCardHandlerReady: false,
+    modalReady: false,
+    modalElements: null,
+    lastActiveElement: null
+  };
+
   // --- Week label formatting ---
   function formatWeekLabel(shows, weekKey) {
     // Check if any show in this group is today
@@ -105,6 +145,155 @@ const Shows = (() => {
     const last = shows[shows.length - 1].date;
     if (first === last) return formatMonthDay(first);
     return `${formatMonthDay(first)} – ${formatMonthDay(last)}`;
+  }
+
+  function setUpcomingLoading(container) {
+    if (!container) return;
+    const grid = container.querySelector('.upcoming-grid');
+    if (!grid) return;
+    grid.classList.add('is-loading');
+    const cards = Array.from({ length: 6 }).map(() => `
+      <div class="show-skeleton-card" aria-hidden="true">
+        <div class="show-skeleton-date">
+          <span class="show-skeleton-line"></span>
+          <span class="show-skeleton-line show-skeleton-line--short"></span>
+          <span class="show-skeleton-line show-skeleton-line--short"></span>
+        </div>
+        <div class="show-skeleton-info">
+          <span class="show-skeleton-line show-skeleton-line--wide"></span>
+          <span class="show-skeleton-line"></span>
+        </div>
+        <div class="show-skeleton-cover">
+          <span class="show-skeleton-line show-skeleton-line--short"></span>
+        </div>
+      </div>
+    `).join('');
+    grid.innerHTML = `<div class="show-skeleton-grid">${cards}</div>`;
+  }
+
+  function filterShows(shows, filters) {
+    let filtered = shows;
+    if (filters.filter === 'tonight') {
+      filtered = filtered.filter(show => isToday(show.date));
+    } else if (filters.filter === 'week') {
+      filtered = filtered.filter(show => isInThisWeek(show.date));
+    } else if (filters.filter === 'month') {
+      filtered = filtered.filter(show => isInThisMonth(show.date));
+    }
+
+    if (filters.query) {
+      const query = filters.query.toLowerCase();
+      filtered = filtered.filter(show => (show.bandName || '').toLowerCase().includes(query));
+    }
+
+    return filtered;
+  }
+
+  function setupUpcomingControls(container) {
+    if (!container || state.controlsReady) return;
+    const searchInput = container.querySelector('#showSearch');
+    const filterButtons = container.querySelectorAll('.filter-btn[data-filter]');
+    if (!searchInput || !filterButtons.length) return;
+
+    searchInput.addEventListener('input', (event) => {
+      state.filters.query = event.target.value.trim();
+      applyFiltersAndRender(container);
+    });
+
+    filterButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        state.filters.filter = button.dataset.filter || 'all';
+        filterButtons.forEach(btn => {
+          const isActive = btn === button;
+          btn.classList.toggle('is-active', isActive);
+          btn.setAttribute('aria-selected', String(isActive));
+        });
+        applyFiltersAndRender(container);
+      });
+    });
+
+    state.controlsReady = true;
+  }
+
+  function setupShowCardInteractions(container) {
+    if (!container || state.showCardHandlerReady) return;
+    container.addEventListener('click', (event) => {
+      const card = event.target.closest('.show-card');
+      if (!card) return;
+      const showId = card.getAttribute('data-show-id');
+      if (!showId) return;
+      const show = state.showsById.get(showId);
+      if (!show) return;
+      openShowModal(show, card);
+    });
+    state.showCardHandlerReady = true;
+  }
+
+  function setupModal() {
+    if (state.modalReady) return;
+    const modal = document.getElementById('showModal');
+    if (!modal) return;
+    const closeTargets = modal.querySelectorAll('[data-modal-close]');
+    const closeModal = () => closeShowModal();
+
+    closeTargets.forEach(target => target.addEventListener('click', closeModal));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && modal.classList.contains('is-open')) {
+        closeModal();
+      }
+    });
+
+    state.modalElements = {
+      modal,
+      date: modal.querySelector('#showModalDate'),
+      title: modal.querySelector('#showModalTitle'),
+      time: modal.querySelector('#showModalTime'),
+      cover: modal.querySelector('#showModalCover'),
+      badge: modal.querySelector('#showModalBadge'),
+      closeButton: modal.querySelector('.show-modal__close')
+    };
+    state.modalReady = true;
+  }
+
+  function openShowModal(show, triggerEl) {
+    setupModal();
+    if (!state.modalElements) return;
+    const { modal, date, title, time, cover, badge, closeButton } = state.modalElements;
+    if (date) date.textContent = formatFullDate(show.date);
+    if (title) title.textContent = show.bandName || 'Upcoming Show';
+    if (time) time.textContent = show.time || '';
+    if (cover) cover.textContent = show.cover || '';
+    if (badge) {
+      if (show.badge) {
+        badge.textContent = show.badge;
+        badge.hidden = false;
+      } else {
+        badge.textContent = '';
+        badge.hidden = true;
+      }
+    }
+
+    state.lastActiveElement = triggerEl || document.activeElement;
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('modal-open');
+    if (closeButton) closeButton.focus();
+  }
+
+  function closeShowModal() {
+    if (!state.modalElements) return;
+    const { modal } = state.modalElements;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('modal-open');
+    if (state.lastActiveElement && typeof state.lastActiveElement.focus === 'function') {
+      state.lastActiveElement.focus();
+    }
+  }
+
+  function applyFiltersAndRender(container) {
+    const filtered = filterShows(state.shows, state.filters);
+    renderUpcomingShows(container, filtered);
   }
 
   // --- DOM Rendering: Hero Shows ---
@@ -162,6 +351,7 @@ const Shows = (() => {
     const label = container.querySelector('.section-label');
     const grid = container.querySelector('.upcoming-grid');
     if (!grid) return;
+    grid.classList.remove('is-loading');
 
     // Update month label
     if (label) {
@@ -171,7 +361,7 @@ const Shows = (() => {
     }
 
     if (shows.length === 0) {
-      grid.innerHTML = '<p style="text-align:center;color:rgba(255,255,255,0.5);padding:40px 0;">No upcoming shows scheduled yet. Check back soon!</p>';
+      grid.innerHTML = '<p style="text-align:center;color:rgba(255,255,255,0.5);padding:40px 0;">No shows match your filters yet. Try another view.</p>';
       return;
     }
 
@@ -193,8 +383,14 @@ const Shows = (() => {
           badgeHTML = `<span class="show-badge show-badge--special">${show.badge}</span>`;
         }
 
+        const bandName = show.bandName || 'Upcoming Show';
+        const showId = show.id || '';
+        const cardAttrs = showId
+          ? `data-show-id="${showId}"`
+          : 'disabled aria-disabled="true"';
+
         return `
-          <div class="${cardClass}">
+          <button class="${cardClass}" type="button" ${cardAttrs} aria-label="View details for ${bandName} on ${formatMonthDay(show.date)}">
             <div class="show-date">
               <span class="show-date-day">${getDay(show.date)}</span>
               <span class="show-date-month">${getMonth(show.date)}</span>
@@ -202,11 +398,11 @@ const Shows = (() => {
             </div>
             <div class="show-info">
               ${badgeHTML}
-              <h3 class="show-name">${show.bandName}</h3>
+              <h3 class="show-name">${bandName}</h3>
               <p class="show-time">${show.time}</p>
             </div>
             <div class="show-cover">${show.cover}</div>
-          </div>
+          </button>
         `;
       }).join('');
 
@@ -217,12 +413,22 @@ const Shows = (() => {
         </div>
       `;
     }).join('');
+
+    setupShowCardInteractions(container);
+    if (typeof applyRevealAnimations === 'function') {
+      applyRevealAnimations();
+    }
   }
 
   // --- Init: called from index.html after Firebase loads ---
   async function init(db) {
     try {
+      const upcomingContainer = document.querySelector('.upcoming');
+      setUpcomingLoading(upcomingContainer);
+
       const shows = await getUpcomingShows(db);
+      state.shows = shows;
+      state.showsById = new Map(shows.filter(show => show.id).map(show => [show.id, show]));
 
       // Hero: next 3 days
       const heroContainer = document.querySelector('.hero-shows');
@@ -242,8 +448,8 @@ const Shows = (() => {
       }
 
       // Upcoming grid: all future shows
-      const upcomingContainer = document.querySelector('.upcoming');
-      renderUpcomingShows(upcomingContainer, shows);
+      setupUpcomingControls(upcomingContainer);
+      applyFiltersAndRender(upcomingContainer);
 
       // Re-apply scroll reveal to dynamically added elements
       if (typeof applyRevealAnimations === 'function') {
@@ -251,7 +457,12 @@ const Shows = (() => {
       }
     } catch (err) {
       console.error('Error loading shows from Firestore:', err);
-      // Leave fallback content in place
+      const upcomingContainer = document.querySelector('.upcoming');
+      const grid = upcomingContainer ? upcomingContainer.querySelector('.upcoming-grid') : null;
+      if (grid) {
+        grid.classList.remove('is-loading');
+        grid.innerHTML = '<p style="text-align:center;color:rgba(255,255,255,0.5);padding:40px 0;">Unable to load shows right now. Please check back soon.</p>';
+      }
     }
   }
 

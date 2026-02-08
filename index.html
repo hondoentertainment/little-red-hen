@@ -118,7 +118,20 @@
       <h2 class="section-title section-title--center">Upcoming Shows</h2>
       <p class="section-intro">Live bands Thursday through Saturday. Doors at 7 PM, music at 9 PM. Dance lessons on Thursdays at 8 PM.</p>
 
-      <div class="upcoming-grid">
+      <div class="upcoming-controls">
+        <div class="upcoming-search">
+          <label class="sr-only" for="showSearch">Search shows</label>
+          <input id="showSearch" class="upcoming-search-input" type="search" placeholder="Search by band or event" autocomplete="off">
+        </div>
+        <div class="upcoming-filters" role="tablist" aria-label="Filter shows">
+          <button class="filter-btn is-active" type="button" data-filter="all" role="tab" aria-selected="true">All</button>
+          <button class="filter-btn" type="button" data-filter="week" role="tab" aria-selected="false">This Week</button>
+          <button class="filter-btn" type="button" data-filter="month" role="tab" aria-selected="false">This Month</button>
+          <button class="filter-btn" type="button" data-filter="tonight" role="tab" aria-selected="false">Tonight</button>
+        </div>
+      </div>
+
+      <div class="upcoming-grid" aria-live="polite">
         <!-- Populated by shows.js from Firestore -->
         <p class="upcoming-loading" style="text-align:center;color:rgba(255,255,255,0.4);padding:40px 0;">Loading shows...</p>
       </div>
@@ -278,6 +291,21 @@
       </div>
     </div>
   </footer>
+
+  <!-- Show Details Modal -->
+  <div class="show-modal" id="showModal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="show-modal__backdrop" data-modal-close></div>
+    <div class="show-modal__content" role="document">
+      <button class="show-modal__close" type="button" data-modal-close aria-label="Close show details">Close</button>
+      <div class="show-modal__body">
+        <p class="show-modal__date" id="showModalDate"></p>
+        <h3 class="show-modal__title" id="showModalTitle"></h3>
+        <p class="show-modal__meta" id="showModalTime"></p>
+        <p class="show-modal__meta" id="showModalCover"></p>
+        <p class="show-modal__badge" id="showModalBadge" hidden></p>
+      </div>
+    </div>
+  </div>
 
   <script src="script.js"></script>
 
