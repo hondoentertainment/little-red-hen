@@ -420,13 +420,44 @@ const Shows = (() => {
     }
   }
 
+  // --- DOM Rendering: Weekly Events ---
+  async function getWeeklyEvents(db) {
+    const snapshot = await db.collection('weeklyEvents').orderBy('sortOrder', 'asc').get();
+    return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+  }
+
+  function renderWeeklyEvents(events) {
+    const grid = document.querySelector('.schedule-grid');
+    if (!grid || events.length === 0) return; // Keep hardcoded HTML if no Firestore events
+
+    grid.innerHTML = events.map(evt => `
+      <div class="schedule-card">
+        <div class="schedule-day">${evt.day}</div>
+        <div class="schedule-event">
+          <h3>${evt.name}</h3>
+          <p class="schedule-time">${evt.time}</p>
+          <p class="schedule-desc">${evt.description || ''}</p>
+        </div>
+        ${evt.tag ? `<div class="schedule-tag">${evt.tag}</div>` : ''}
+      </div>
+    `).join('');
+
+    if (typeof applyRevealAnimations === 'function') {
+      applyRevealAnimations();
+    }
+  }
+
   // --- Init: called from index.html after Firebase loads ---
   async function init(db) {
     try {
       const upcomingContainer = document.querySelector('.upcoming');
       setUpcomingLoading(upcomingContainer);
 
-      const shows = await getUpcomingShows(db);
+      const [shows, weeklyEvents] = await Promise.all([
+        getUpcomingShows(db),
+        getWeeklyEvents(db).catch(() => [])
+      ]);
+
       state.shows = shows;
       state.showsById = new Map(shows.filter(show => show.id).map(show => [show.id, show]));
 
@@ -451,6 +482,11 @@ const Shows = (() => {
       setupUpcomingControls(upcomingContainer);
       applyFiltersAndRender(upcomingContainer);
 
+      // Weekly events: render from Firestore if available
+      if (weeklyEvents.length > 0) {
+        renderWeeklyEvents(weeklyEvents);
+      }
+
       // Re-apply scroll reveal to dynamically added elements
       if (typeof applyRevealAnimations === 'function') {
         applyRevealAnimations();
@@ -466,6 +502,33 @@ const Shows = (() => {
     }
   }
 
-  return { init, getUpcomingShows, getNextNDays, groupShowsByWeek };
+  return {
+    init,
+    getUpcomingShows,
+    getNextNDays,
+    groupShowsByWeek,
+    renderUpcomingShows,
+    renderHeroShows,
+    openShowModal,
+    closeShowModal,
+    setUpcomingLoading,
+    filterShows,
+    // Expose internals for unit testing
+    _test: {
+      parseDate,
+      todayStr,
+      isToday,
+      formatMonthDay,
+      formatFullDate,
+      getWeekday,
+      getDay,
+      getMonth,
+      isInThisWeek,
+      isInThisMonth,
+      getWeekKey,
+      formatWeekLabel,
+      filterShows
+    }
+  };
 
 })();
