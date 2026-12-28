@@ -1,14 +1,16 @@
 {
-  "name": "little-red-hen-playwright",
-  "version": "0.1.0",
+  "name": "little-red-hen",
+  "version": "1.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "test": "playwright test",
-    "test:headed": "playwright test --headed",
-    "test:report": "playwright show-report"
+    "start": "http-server . -p 8000 -c-1",
+    "test": "node --test tests/unit/*.test.js",
+    "test:e2e": "playwright test",
+    "check": "npm test && npm run test:e2e"
   },
   "devDependencies": {
-    "@playwright/test": "^1.36.0",
+    "@playwright/test": "^1.56.0",
     "http-server": "^14.1.1"
   }
 }

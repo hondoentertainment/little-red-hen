@@ -1005,40 +1005,24 @@ body.modal-open {
 }
 
 .show-modal {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
-  z-index: 2000;
+  margin: auto;
+  width: min(480px, calc(100vw - 32px));
+  border: none;
+  border-radius: 20px;
+  background: var(--brown-900);
+  color: white;
 }
 
-.show-modal.is-open {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.show-modal__backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgba(10, 8, 7, 0.65);
-  backdrop-filter: blur(6px);
+.show-modal::backdrop {
+  background: rgba(0, 0, 0, 0.6);
 }
 
 .show-modal__content {
-  position: relative;
-  background: var(--brown-900);
-  color: white;
-  border-radius: 16px;
-  padding: 32px;
-  width: min(540px, 100%);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  z-index: 1;
+  padding: 28px;
+}
+
+.show-modal .btn {
+  margin-top: 20px;
 }
 
 .show-modal__close {
@@ -1603,6 +1587,8 @@ body.modal-open {
     padding-top: calc(var(--nav-height) + 4vh);
     padding-bottom: 0;
     min-height: auto;
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .hero-content {
@@ -1628,9 +1614,7 @@ body.modal-open {
   }
 
   .hero-show-badge {
-    position: absolute;
-    top: 10px;
-    right: 12px;
+    display: none; /* the banner above already says what is on tonight */
   }
 
   .hero-show-date {
@@ -1735,4 +1719,59 @@ body.modal-open {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Listings are buttons, so undo the browser's button styling */
+button.hero-show {
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hero-show > span,
+.show-info > span:not(.show-badge) {
+  display: block;
+}
+
+.hero-show > .hero-show-date {
+  display: flex;
+}
+
+.hero-show > .hero-show-badge {
+  display: inline-block;
+}
+
+.upcoming-loading {
+  padding: 40px 0;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.open-status {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 6px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 100px;
+  font-size: 0.85rem;
+  color: white;
+}
+
+.open-status.is-open::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: #4ade80;
+}
+
+.footer-bottom a {
+  color: inherit;
 }

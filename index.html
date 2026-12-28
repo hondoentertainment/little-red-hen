@@ -4,13 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>The Little Red Hen — Seattle's Legendary Home of Live Country Entertainment</title>
-  <meta name="description" content="Seattle's only country bar. Live music 7 nights a week, free dance lessons, karaoke, and the best honky-tonk vibes in the Pacific Northwest. Located in Green Lake.">
+  <meta name="description" content="Seattle's country bar. Something on 7 nights a week, two-step lessons, karaoke, and the best honky-tonk vibes in the Pacific Northwest. Located in Green Lake.">
   <meta name="theme-color" content="#1c1412">
   <meta name="color-scheme" content="dark light">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;500;600;700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='28' fill='%23b91c1c'%3E%E2%98%85%3C/text%3E%3C/svg%3E">
+  <meta property="og:title" content="The Little Red Hen: live country in Seattle">
+  <meta property="og:description" content="What's on tonight and every night at the Green Lake honky-tonk.">
+  <meta property="og:type" content="website">
   <link rel="stylesheet" href="styles.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BarOrPub", "name": "The Little Red Hen", "telephone": "+1-206-522-1168", "address": {"@type": "PostalAddress", "streetAddress": "7115 Woodlawn Ave NE", "addressLocality": "Seattle", "addressRegion": "WA", "postalCode": "98115"}, "openingHours": ["Su-Tu 15:00-00:00", "We-Th 15:00-01:30", "Fr-Sa 15:00-02:00"]}</script>
 </head>
 <body>
 
@@ -23,7 +28,7 @@
         <span class="logo-icon">&#9733;</span>
         <span class="logo-text">Little Red Hen</span>
       </a>
-      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+      <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="navMenu">
         <span></span>
         <span></span>
         <span></span>
@@ -33,7 +38,6 @@
         <li><a href="#schedule" class="nav-link">Shows</a></li>
         <li><a href="#specials" class="nav-link">Specials</a></li>
         <li><a href="#visit" class="nav-link">Visit</a></li>
-        <li><a href="admin.html" class="nav-link">Admin</a></li>
         <li><a href="https://www.instagram.com/littleredhen_seattle_wa/" target="_blank" rel="noopener" class="nav-link nav-link--social" aria-label="Instagram">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
         </a></li>
@@ -62,15 +66,16 @@
         <span class="hero-title-line">Live Country</span>
         <span class="hero-title-line hero-title-accent">Entertainment</span>
       </h1>
-      <p class="hero-subtitle">Seven nights a week in the heart of Green Lake since 1933</p>
+      <p class="hero-subtitle">Something on every night. Open since 1933, in Green Lake since 1968.</p>
+      <p class="open-status" id="openStatus" role="status"></p>
     </div>
 
-    <!-- Next 3 Days Showcase (dynamically populated by shows.js) -->
+    <!-- Next 3 Days Showcase -->
     <div class="hero-shows">
       <div class="hero-shows-inner">
         <div class="hero-shows-label">Coming Up</div>
         <div class="hero-shows-grid">
-          <!-- Populated by shows.js from Firestore -->
+          <!-- Filled in by js/shows.js -->
         </div>
         <div class="hero-shows-more">
           <a href="#schedule">See full lineup &rarr;</a>
@@ -85,7 +90,7 @@
       <div class="about-grid">
         <div class="about-text">
           <span class="section-label">Est. 1933</span>
-          <h2 class="section-title">Seattle&rsquo;s Only<br>Country Bar</h2>
+          <h2 class="section-title">Seattle&rsquo;s<br>Country Bar</h2>
           <p class="about-lead">For over 90 years, The Little Red Hen has been the beating heart of country music in the Pacific Northwest. Nestled in Seattle&rsquo;s Green Lake neighborhood, we&rsquo;re a honky-tonk dive bar with a soul as big as the open range.</p>
           <p>From live bands to line dancing, bluegrass jams to karaoke nights &mdash; there&rsquo;s something happening every single night. We&rsquo;ve hosted legends, launched local acts, and even had Stone Temple Pilots film their &ldquo;Plush&rdquo; music video right on our stage.</p>
           <p>Strong drinks, affordable prices, great food, and a dance floor that never sleeps. Come as you are &mdash; boots optional.</p>
@@ -100,8 +105,8 @@
             <span class="stat-label">Nights a Week</span>
           </div>
           <div class="stat-card">
-            <span class="stat-number">200</span>
-            <span class="stat-label">Person Capacity</span>
+            <span class="stat-number">1968</span>
+            <span class="stat-label">In Green Lake Since</span>
           </div>
           <div class="stat-card">
             <span class="stat-number">1</span>
@@ -112,33 +117,34 @@
     </div>
   </section>
 
-  <!-- Upcoming Shows Section (dynamically populated by shows.js) -->
+  <!-- Upcoming Shows Section -->
   <section class="upcoming" id="schedule">
     <div class="container">
       <span class="section-label section-label--center">Upcoming</span>
       <h2 class="section-title section-title--center">Upcoming Shows</h2>
-      <p class="section-intro">Live bands Thursday through Saturday. Doors at 7 PM, music at 9 PM. Dance lessons on Thursdays at 8 PM.</p>
+      <p class="section-intro">Live bands Thursday through Saturday at 9 PM, with cover from 7 PM. Two-step lessons on Thursdays.</p>
 
       <div class="upcoming-controls">
         <div class="upcoming-search">
           <label class="sr-only" for="showSearch">Search shows</label>
           <input id="showSearch" class="upcoming-search-input" type="search" placeholder="Search by band or event" autocomplete="off">
         </div>
-        <div class="upcoming-filters" role="tablist" aria-label="Filter shows">
-          <button class="filter-btn is-active" type="button" data-filter="all" role="tab" aria-selected="true">All</button>
-          <button class="filter-btn" type="button" data-filter="week" role="tab" aria-selected="false">This Week</button>
-          <button class="filter-btn" type="button" data-filter="month" role="tab" aria-selected="false">This Month</button>
-          <button class="filter-btn" type="button" data-filter="tonight" role="tab" aria-selected="false">Tonight</button>
+        <div class="upcoming-filters" role="group" aria-label="Filter shows">
+          <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">All</button>
+          <button class="filter-btn" type="button" data-filter="tonight" aria-pressed="false">Tonight</button>
+          <button class="filter-btn" type="button" data-filter="week" aria-pressed="false">This Week</button>
+          <button class="filter-btn" type="button" data-filter="month" aria-pressed="false">This Month</button>
         </div>
       </div>
 
       <div class="upcoming-grid" aria-live="polite">
-        <!-- Populated by shows.js from Firestore -->
-        <p class="upcoming-loading" style="text-align:center;color:rgba(255,255,255,0.4);padding:40px 0;">Loading shows...</p>
+        <!-- Filled in by js/shows.js -->
+        <noscript><p class="upcoming-loading">See Weekly Regulars below for what is on each night.</p></noscript>
       </div>
 
       <div class="schedule-cta">
-        <a href="https://www.instagram.com/littleredhen_seattle_wa/" target="_blank" rel="noopener" class="btn btn-primary">Follow Us on Instagram</a>
+        <p class="section-intro">Bands change weekly. See who is booked before you go.</p>
+        <a href="https://www.littleredhenseattle.com/calendar.html" target="_blank" rel="noopener" class="btn btn-primary">Band Calendar</a>
       </div>
     </div>
   </section>
@@ -148,47 +154,65 @@
     <div class="container">
       <span class="section-label section-label--center">Every Week</span>
       <h2 class="section-title section-title--center">Weekly Regulars</h2>
-      <p class="section-intro">Plus live entertainment every other night of the week &mdash; no cover, just great music and good times.</p>
+      <p class="section-intro">Something on every night, all year.</p>
 
+      <!-- Same as WEEKLY in js/venue.js; a test keeps them in step -->
       <div class="schedule-grid">
         <div class="schedule-card">
           <div class="schedule-day">Monday</div>
           <div class="schedule-event">
-            <h3>Line Dance Night</h3>
-            <p class="schedule-time">Practice 8 PM &bull; Party 9 PM</p>
-            <p class="schedule-desc">Learn the moves then hit the floor. All levels welcome &mdash; our regulars love showing newcomers the ropes.</p>
+            <h3>Line Dance Party</h3>
+            <p class="schedule-time">Practice 8 PM • Party 9 PM</p>
+            <p class="schedule-desc">Learn the moves, then hit the floor. All levels welcome.</p>
           </div>
-          <div class="schedule-tag">Free</div>
         </div>
-
         <div class="schedule-card">
           <div class="schedule-day">Tuesday</div>
           <div class="schedule-event">
-            <h3>Bluegrass Open Jam</h3>
-            <p class="schedule-time">7:30 PM &bull; Tequila Tuesday</p>
-            <p class="schedule-desc">Bring your instrument and join the jam. Banjos, fiddles, guitars &mdash; the more the merrier. Tequila specials all night.</p>
+            <h3>Bluegrass Jam</h3>
+            <p class="schedule-time">7:30 PM • Tequila Tuesday</p>
+            <p class="schedule-desc">Bring your instrument and join in: banjos, fiddles, guitars, the more the merrier.</p>
           </div>
-          <div class="schedule-tag">Free</div>
         </div>
-
         <div class="schedule-card">
           <div class="schedule-day">Wednesday</div>
           <div class="schedule-event">
             <h3>Karaoke Night</h3>
-            <p class="schedule-time">9 PM &ndash; 1:30 AM &bull; with DJ Forrest Gump</p>
-            <p class="schedule-desc">Grab the mic and channel your inner country star. Crown Apple specials to fuel the courage.</p>
+            <p class="schedule-time">9 PM – 1:30 AM • with DJ Forrest Gump</p>
+            <p class="schedule-desc">Grab the mic and channel your inner country star.</p>
           </div>
-          <div class="schedule-tag">Free</div>
         </div>
-
+        <div class="schedule-card">
+          <div class="schedule-day">Thursday</div>
+          <div class="schedule-event">
+            <h3>Two-Step Lessons &amp; Live Band</h3>
+            <p class="schedule-time">Intermediate 7 PM • Beginner 8 PM • Band 9 PM</p>
+            <p class="schedule-desc">Learn the two-step, then try it with a live band.</p>
+          </div>
+        </div>
+        <div class="schedule-card">
+          <div class="schedule-day">Friday</div>
+          <div class="schedule-event">
+            <h3>Weekend Live Music</h3>
+            <p class="schedule-time">Cover from 7 PM • Band 9 PM</p>
+            <p class="schedule-desc">Headliners on the stage and a full dance floor.</p>
+          </div>
+        </div>
+        <div class="schedule-card">
+          <div class="schedule-day">Saturday</div>
+          <div class="schedule-event">
+            <h3>Weekend Live Music</h3>
+            <p class="schedule-time">Cover from 7 PM • Band 9 PM</p>
+            <p class="schedule-desc">Headliners on the stage and a full dance floor.</p>
+          </div>
+        </div>
         <div class="schedule-card">
           <div class="schedule-day">Sunday</div>
           <div class="schedule-event">
             <h3>Open Mic Jam &amp; Showcase</h3>
-            <p class="schedule-time">Artist Showcase 5&ndash;7 PM &bull; Open Mic 7:30 PM</p>
-            <p class="schedule-desc">Bodacious Open Mic Jam with open dance floor. No cover &mdash; tips appreciated.</p>
+            <p class="schedule-time">Artist showcase 5–7 PM • Open mic 7:30 PM</p>
+            <p class="schedule-desc">An artist showcase, then the Bodacious Open Mic.</p>
           </div>
-          <div class="schedule-tag">Free</div>
         </div>
       </div>
     </div>
@@ -207,14 +231,14 @@
           <div class="special-item">
             <div class="special-icon">&#127866;</div>
             <h3>Happy Hour</h3>
-            <p class="special-detail">Mon&ndash;Fri, 4&ndash;7 PM</p>
-            <p>$3 well drinks to kick off your evening right.</p>
+            <p class="special-detail">Daily, 3&ndash;6 PM</p>
+            <p>$1 off any drink.</p>
           </div>
           <div class="special-item">
             <div class="special-icon">&#127926;</div>
-            <h3>Free Dance Lessons</h3>
+            <h3>Two-Step Lessons</h3>
             <p class="special-detail">Thursdays</p>
-            <p>Beginner two-step lessons before the bands hit the stage.</p>
+            <p>Intermediate at 7 PM and beginner at 8 PM, before the band.</p>
           </div>
           <div class="special-item">
             <div class="special-icon">&#129345;</div>
@@ -243,8 +267,7 @@
           </div>
           <div class="visit-card">
             <h3>Hours</h3>
-            <p>Open Daily</p>
-            <p class="visit-hours">3 PM &ndash; 2 AM</p>
+            <p class="visit-hours">Sun&ndash;Tue 3 PM &ndash; midnight<br>Wed&ndash;Thu 3 PM &ndash; 1:30 AM<br>Fri&ndash;Sat 3 PM &ndash; 2 AM</p>
             <p class="visit-note">21+ Only</p>
           </div>
           <div class="visit-card">
@@ -286,44 +309,27 @@
           <a href="https://www.instagram.com/littleredhen_seattle_wa/" target="_blank" rel="noopener">Instagram</a>
         </div>
         <div class="footer-bottom">
-          <p>&copy; 1933&ndash;2026 The Little Red Hen. All rights reserved.</p>
+          <p>The Little Red Hen, since 1933. <a href="admin.html">Staff sign-in</a></p>
           <p class="footer-address">7115 Woodlawn Ave NE, Seattle, WA 98115 &bull; (206) 522-1168</p>
         </div>
       </div>
     </div>
   </footer>
 
-  <!-- Show Details Modal -->
-  <div class="show-modal" id="showModal" aria-hidden="true" role="dialog" aria-modal="true">
-    <div class="show-modal__backdrop" data-modal-close></div>
-    <div class="show-modal__content" role="document">
-      <button class="show-modal__close" type="button" data-modal-close aria-label="Close show details">Close</button>
-      <div class="show-modal__body">
-        <p class="show-modal__date" id="showModalDate"></p>
-        <h3 class="show-modal__title" id="showModalTitle"></h3>
-        <p class="show-modal__meta" id="showModalTime"></p>
-        <p class="show-modal__meta" id="showModalCover"></p>
-        <p class="show-modal__badge" id="showModalBadge" hidden></p>
-      </div>
+  <!-- Night details -->
+  <dialog class="show-modal" id="showModal" aria-labelledby="showModalTitle">
+    <div class="show-modal__content">
+      <button class="show-modal__close" type="button" data-modal-close>Close</button>
+      <p class="show-modal__date" id="showModalDate"></p>
+      <h3 class="show-modal__title" id="showModalTitle"></h3>
+      <p class="show-modal__meta" id="showModalTime"></p>
+      <p class="show-modal__meta" id="showModalCover"></p>
+      <p class="show-modal__badge" id="showModalBadge" hidden></p>
+      <p class="show-modal__meta" id="showModalNote" hidden>This is the regular weekly night. Holidays can change it, so call ahead: <a href="tel:+12065221168">(206) 522-1168</a>.</p>
+      <a class="btn btn-small" id="showModalCalendar" href="#" download>Add to calendar</a>
     </div>
-  </div>
+  </dialog>
 
-  <script src="script.js"></script>
-
-  <!-- Firebase SDK (read-only on public site) -->
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="firebase-config.js"></script>
-  <script src="shows.js"></script>
-  <script>
-    // Initialize Firebase and load shows
-    try {
-      const app = firebase.initializeApp(firebaseConfig);
-      const db = firebase.firestore();
-      Shows.init(db);
-    } catch (e) {
-      console.warn('Firebase not configured yet. Shows will not load dynamically.', e);
-    }
-  </script>
+  <script type="module" src="js/shows.js"></script>
 </body>
 </html>
