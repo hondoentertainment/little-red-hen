@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Signing in is not enough: anyone can create an account with the public key.
+    // Only accounts listed in /admins may write, and that list is edited in the console.
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    match /shows/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /weeklyEvents/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}

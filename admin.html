@@ -924,7 +924,7 @@
         </div>
         <div class="stats-grid">
           <div class="stat-card stat-card--accent">
-            <div class="stat-label">Total Shows</div>
+            <div class="stat-label">Booked Shows</div>
             <div class="stat-value" id="statTotal">—</div>
           </div>
           <div class="stat-card stat-card--gold">
@@ -946,7 +946,7 @@
         <div class="table-wrapper">
           <div class="table-toolbar">
             <strong>Upcoming This Week</strong>
-            <button class="btn btn-sm btn-secondary" onclick="switchTab('shows')">View All Shows</button>
+            <button class="btn btn-sm btn-secondary" type="button" data-tab="shows">View All Shows</button>
           </div>
           <table>
             <thead>
@@ -970,8 +970,7 @@
         <div class="page-header">
           <h1>Upcoming Shows</h1>
           <div class="page-header-actions">
-            <button id="seedBtn" class="btn btn-sm btn-secondary">Seed Feb 2026</button>
-            <button id="addShowBtn" class="btn btn-sm btn-primary">+ Add Show</button>
+            <button type="button" data-add="shows" class="btn btn-sm btn-primary">+ Add Show</button>
           </div>
         </div>
 
@@ -1007,7 +1006,7 @@
           </div>
           <div id="showsEmpty" class="table-empty" hidden>
             <p>No shows found. Add your first show to get started.</p>
-            <button class="btn btn-sm btn-primary" onclick="document.getElementById('addShowBtn').click()">+ Add Show</button>
+            <button class="btn btn-sm btn-primary" type="button" data-add="shows">+ Add Show</button>
           </div>
         </div>
       </div>
@@ -1017,7 +1016,7 @@
         <div class="page-header">
           <h1>Weekly Events</h1>
           <div class="page-header-actions">
-            <button id="addEventBtn" class="btn btn-sm btn-primary">+ Add Event</button>
+            <button type="button" data-add="weeklyEvents" class="btn btn-sm btn-primary">+ Add Event</button>
           </div>
         </div>
         <p style="color:var(--text-muted);margin-bottom:20px;font-size:14px;">Recurring weekly events displayed on the public site. These repeat every week automatically.</p>
@@ -1031,10 +1030,10 @@
 
   <!-- Show Form Modal -->
   <div class="modal-overlay" id="showModal">
-    <div class="modal">
+    <div class="modal" role="dialog" aria-modal="true">
       <div class="modal-header">
         <h2 id="showFormTitle">Add Show</h2>
-        <button class="modal-close" data-close-modal="showModal">&times;</button>
+        <button class="modal-close" type="button" aria-label="Close" data-close-modal="showModal">&times;</button>
       </div>
       <form id="showForm">
         <input type="hidden" id="showId">
@@ -1067,8 +1066,8 @@
             <label for="showBadgeType">Badge Style <span class="form-hint">(optional)</span></label>
             <select id="showBadgeType">
               <option value="">None</option>
-              <option value="special">Gold / Special Event</option>
-              <option value="gold">Gold Alt</option>
+              <option value="special">Special event</option>
+              <option value="gold">Gold</option>
             </select>
           </div>
         </div>
@@ -1082,10 +1081,10 @@
 
   <!-- Weekly Event Form Modal -->
   <div class="modal-overlay" id="eventModal">
-    <div class="modal">
+    <div class="modal" role="dialog" aria-modal="true">
       <div class="modal-header">
         <h2 id="eventFormTitle">Add Weekly Event</h2>
-        <button class="modal-close" data-close-modal="eventModal">&times;</button>
+        <button class="modal-close" type="button" aria-label="Close" data-close-modal="eventModal">&times;</button>
       </div>
       <form id="eventForm">
         <input type="hidden" id="eventId">
@@ -1121,10 +1120,6 @@
             <label for="eventTag">Tag <span class="form-hint">(e.g. Free, $5)</span></label>
             <input type="text" id="eventTag" placeholder="e.g. Free">
           </div>
-          <div class="form-group">
-            <label for="eventIcon">Emoji Icon <span class="form-hint">(optional)</span></label>
-            <input type="text" id="eventIcon" placeholder="e.g. 🎵">
-          </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-close-modal="eventModal">Cancel</button>
@@ -1136,10 +1131,10 @@
 
   <!-- Delete Confirmation Modal -->
   <div class="modal-overlay" id="deleteModal">
-    <div class="modal" style="max-width:420px">
+    <div class="modal" role="dialog" aria-modal="true" style="max-width:420px">
       <div class="modal-header">
         <h2>Confirm Delete</h2>
-        <button class="modal-close" data-close-modal="deleteModal">&times;</button>
+        <button class="modal-close" type="button" aria-label="Close" data-close-modal="deleteModal">&times;</button>
       </div>
       <p class="confirm-delete-msg" id="deleteMessage">Are you sure you want to delete this item?</p>
       <div class="modal-footer">
@@ -1152,633 +1147,6 @@
   <!-- Toast Container -->
   <div class="toast-container" id="toastContainer"></div>
 
-  <!-- Firebase SDKs -->
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="firebase-config.js"></script>
-
-  <script>
-  (() => {
-    // ============================================
-    // ADMIN PANEL LOGIC
-    // ============================================
-    const app = firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
-    const db = firebase.firestore();
-
-    const WEEKDAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-    const DAY_ORDER = { Monday:1, Tuesday:2, Wednesday:3, Thursday:4, Friday:5, Saturday:6, Sunday:7 };
-
-    // --- State ---
-    let allShows = [];
-    let allEvents = [];
-    let showFilter = 'all';
-    let showSearch = '';
-    let pendingDelete = null;
-
-    // --- DOM ---
-    const $ = (sel) => document.querySelector(sel);
-    const $$ = (sel) => document.querySelectorAll(sel);
-
-    // --- Helpers ---
-    function todayStr() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    }
-
-    function isInWeek(dateStr) {
-      const today = new Date(); today.setHours(0,0,0,0);
-      const day = today.getDay();
-      const diff = today.getDate() - day + (day === 0 ? -6 : 1);
-      const start = new Date(today); start.setDate(diff);
-      const end = new Date(start); end.setDate(start.getDate() + 6); end.setHours(23,59,59,999);
-      const d = new Date(dateStr + 'T00:00:00');
-      return d >= start && d <= end;
-    }
-
-    function isInMonth(dateStr) {
-      const today = new Date();
-      const d = new Date(dateStr + 'T00:00:00');
-      return d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth();
-    }
-
-    function getWeekday(dateStr) {
-      return WEEKDAYS[new Date(dateStr + 'T00:00:00').getDay()];
-    }
-
-    // --- Weekly event form validation and submit ---
-    (function setupEventForm(){
-      const form = $('#eventForm');
-      const submitBtn = $('#eventForm button[type="submit"]');
-
-      function validEventData(){
-        const day = $('#eventDay').value;
-        const name = ($('#eventName').value || '').trim();
-        const time = ($('#eventTime').value || '').trim();
-        return day && name && time;
-      }
-
-      form.querySelectorAll('input, select, textarea').forEach(el => {
-        el.addEventListener('input', () => {
-          submitBtn.disabled = !validEventData();
-        });
-      });
-
-      submitBtn.disabled = !validEventData();
-
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (!validEventData()) { toast('Please complete required fields', 'error'); return; }
-
-        const id = $('#eventId').value;
-
-        const data = {
-          day: $('#eventDay').value,
-          name: $('#eventName').value.trim(),
-          time: $('#eventTime').value.trim(),
-          description: ($('#eventDesc').value || '').trim(),
-          tag: ($('#eventTag').value || '').trim() || null,
-          icon: ($('#eventIcon').value || '').trim() || null,
-          sortOrder: DAY_ORDER[$('#eventDay').value] || 99
-        };
-
-        try {
-          submitBtn.disabled = true;
-          const prev = submitBtn.textContent;
-          submitBtn.textContent = id ? 'Updating...' : 'Saving...';
-
-          if (id) {
-            await db.collection('weeklyEvents').doc(id).update(data);
-            toast('Event updated');
-          } else {
-            await db.collection('weeklyEvents').add(data);
-            toast('Event added');
-          }
-          closeModal('eventModal');
-          await loadWeeklyEvents();
-        } catch (err) {
-          toast('Error saving: ' + err.message, 'error');
-        } finally {
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Save Event';
-        }
-      });
-    })();
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        $$('.modal-overlay.open').forEach(m => closeModal(m.id));
-      }
-    });
-
-    // --- Tab Navigation ---
-    function switchTab(tabName) {
-      $$('.nav-item[data-tab]').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabName));
-      $$('.tab-page').forEach(page => page.classList.toggle('active', page.id === 'tab' + tabName.charAt(0).toUpperCase() + tabName.slice(1)));
-      // Close mobile sidebar
-      $('#sidebar').classList.remove('open');
-    }
-    window.switchTab = switchTab;
-
-    $$('.nav-item[data-tab]').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
-
-    // Mobile menu
-    $('#mobileMenuBtn').addEventListener('click', () => {
-      $('#sidebar').classList.toggle('open');
-    });
-
-    // --- Auth ---
-    auth.onAuthStateChanged(user => {
-      if (user) {
-        $('#loginScreen').hidden = true;
-        $('#appLayout').hidden = false;
-        loadAllData();
-      } else {
-        $('#loginScreen').hidden = false;
-        $('#appLayout').hidden = true;
-      }
-    });
-
-    $('#loginForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      $('#loginError').hidden = true;
-      try {
-        const $email = $('#email');
-        const $password = $('#password');
-        const $loginBtn = $('#loginForm button[type="submit"]');
-        // disable button and show progress
-        $loginBtn.disabled = true;
-        const prevText = $loginBtn.textContent;
-        $loginBtn.textContent = 'Signing in…';
-
-        await auth.signInWithEmailAndPassword($email.value.trim(), $password.value);
-        // restore button (will be hidden by auth state change)
-        $loginBtn.disabled = false;
-        $loginBtn.textContent = prevText;
-      } catch (err) {
-        $('#loginError').textContent = err.message;
-        $('#loginError').hidden = false;
-      }
-    });
-
-    // --- Login form validation ---
-    (function setupLoginValidation(){
-      const $email = $('#email');
-      const $password = $('#password');
-      const $loginBtn = $('#loginForm button[type="submit"]');
-
-      function isEmail(v){
-        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-      }
-
-      function validate(){
-        const valid = isEmail($email.value.trim()) && $password.value.length >= 6;
-        $loginBtn.disabled = !valid;
-      }
-
-      $email.addEventListener('input', validate);
-      $password.addEventListener('input', validate);
-      // initialize
-      validate();
-    })();
-
-    $('#logoutBtn').addEventListener('click', () => auth.signOut());
-
-    // --- Load All Data ---
-    async function loadAllData() {
-      await Promise.all([loadShows(), loadWeeklyEvents()]);
-      updateDashboard();
-    }
-
-    // =============================================
-    // SHOWS MANAGEMENT
-    // =============================================
-    async function loadShows() {
-      try {
-        const snapshot = await db.collection('shows').orderBy('date', 'asc').get();
-        allShows = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        renderShowsTable();
-      } catch (err) {
-        console.error('Error loading shows:', err);
-        $('#showsBody').innerHTML = `<tr><td colspan="7" class="table-loading" style="color:var(--accent)">Error loading shows: ${err.message}</td></tr>`;
-      }
-    }
-
-    function getFilteredShows() {
-      let filtered = allShows.filter(s => s.date >= todayStr());
-
-      if (showFilter === 'week') filtered = filtered.filter(s => isInWeek(s.date));
-      else if (showFilter === 'month') filtered = filtered.filter(s => isInMonth(s.date));
-
-      if (showSearch) {
-        const q = showSearch.toLowerCase();
-        filtered = filtered.filter(s => (s.bandName || '').toLowerCase().includes(q));
-      }
-
-      return filtered;
-    }
-
-    function renderShowsTable() {
-      const filtered = getFilteredShows();
-      const empty = $('#showsEmpty');
-      const container = $('#showsTableContainer');
-
-      if (filtered.length === 0) {
-        container.hidden = true;
-        empty.hidden = false;
-        return;
-      }
-
-      container.hidden = false;
-      empty.hidden = true;
-
-      $('#showsBody').innerHTML = filtered.map(show => {
-        const weekday = getWeekday(show.date);
-        const isToday = show.date === todayStr();
-        let badgeHTML = '—';
-        if (isToday) badgeHTML = '<span class="badge badge--tonight">Tonight</span>';
-        else if (show.badge) badgeHTML = `<span class="badge badge--${show.badgeType || 'special'}">${show.badge}</span>`;
-
-        return `
-          <tr>
-            <td>${show.date}</td>
-            <td class="cell-day">${weekday}</td>
-            <td class="cell-band">${show.bandName}</td>
-            <td>${show.time}</td>
-            <td>${show.cover}</td>
-            <td>${badgeHTML}</td>
-            <td>
-              <div class="cell-actions">
-                <button class="btn btn-ghost btn-sm" onclick="editShow('${show.id}')">Edit</button>
-                <button class="btn btn-danger btn-sm" onclick="deleteShow('${show.id}', '${(show.bandName || '').replace(/'/g, "\\'")}')">Delete</button>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    // --- Show Search & Filter ---
-    $('#showSearchInput').addEventListener('input', (e) => {
-      showSearch = e.target.value.trim();
-      renderShowsTable();
-    });
-
-    $$('[data-show-filter]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        showFilter = btn.dataset.showFilter;
-        $$('[data-show-filter]').forEach(b => b.classList.toggle('active', b === btn));
-        renderShowsTable();
-      });
-    });
-
-    // --- Add Show ---
-    $('#addShowBtn').addEventListener('click', () => {
-      $('#showFormTitle').textContent = 'Add Show';
-      $('#showForm').reset();
-      $('#showId').value = '';
-      openModal('showModal');
-    });
-
-    // --- Edit Show ---
-    window.editShow = async (id) => {
-      try {
-        const doc = await db.collection('shows').doc(id).get();
-        if (!doc.exists) return toast('Show not found', 'error');
-        const show = doc.data();
-
-        $('#showFormTitle').textContent = 'Edit Show';
-        $('#showId').value = id;
-        $('#showDate').value = show.date;
-        $('#showBand').value = show.bandName;
-        $('#showTime').value = show.time;
-        $('#showCover').value = show.cover;
-        $('#showBadge').value = show.badge || '';
-        $('#showBadgeType').value = show.badgeType || '';
-        openModal('showModal');
-      } catch (err) {
-        toast('Error loading show: ' + err.message, 'error');
-      }
-    };
-
-    // --- Save Show ---
-    $('#showForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const id = $('#showId').value;
-      const date = $('#showDate').value;
-      const d = new Date(date + 'T00:00:00');
-
-      const data = {
-        date,
-        weekday: WEEKDAYS[d.getDay()],
-        bandName: $('#showBand').value.trim(),
-        time: $('#showTime').value.trim(),
-        cover: $('#showCover').value.trim(),
-        badge: $('#showBadge').value.trim() || null,
-        badgeType: $('#showBadgeType').value || null
-      };
-
-      try {
-        if (id) {
-          await db.collection('shows').doc(id).update(data);
-          toast('Show updated');
-        } else {
-          await db.collection('shows').add(data);
-          toast('Show added');
-        }
-        closeModal('showModal');
-        await loadShows();
-        updateDashboard();
-      } catch (err) {
-        toast('Error saving: ' + err.message, 'error');
-      }
-    });
-
-    // --- Delete Show ---
-    window.deleteShow = (id, name) => {
-      pendingDelete = { type: 'show', id };
-      $('#deleteMessage').innerHTML = `Are you sure you want to delete <strong>${name}</strong>? This cannot be undone.`;
-      openModal('deleteModal');
-    };
-
-    // --- Seed February 2026 ---
-    $('#seedBtn').addEventListener('click', async () => {
-      // Confirm destructive/irreversible seed action
-      if (!confirm('This will add demo shows to Firestore. Continue?')) return;
-      const seedBtn = $('#seedBtn');
-      pendingDelete = null;
-
-      const seedData = [
-        { date: '2026-02-05', bandName: 'Owen Evans', time: 'Dance Lesson 8 PM • Music 9 PM', cover: '$5 cover' },
-        { date: '2026-02-06', bandName: 'Sundance Band', time: 'Doors 7 PM • Music 9 PM', cover: '$10 cover' },
-        { date: '2026-02-07', bandName: 'TBA', time: 'Doors 7 PM • Music 9 PM', cover: '$10 cover' },
-        { date: '2026-02-08', bandName: 'Seahawks Super Bowl Party', time: 'Kickoff 3:30 PM • Open Mic 7:30 PM', cover: 'No cover', badge: 'Super Bowl', badgeType: 'gold' },
-        { date: '2026-02-12', bandName: 'The Buckaroosters', time: 'Dance Lesson 8 PM • Music 9 PM', cover: '$5 cover' },
-        { date: '2026-02-13', bandName: 'Sammy Steele & the Spades', time: 'Doors 7 PM • Music 9 PM', cover: '$10 cover' },
-        { date: '2026-02-14', bandName: 'Santa Poco', time: 'Doors 7 PM • Music 9 PM', cover: '$10 cover', badge: "Valentine's Day", badgeType: 'special' },
-        { date: '2026-02-19', bandName: "Country Dave & the Pickin' Crew", time: 'Dance Lesson 8 PM • Music 9 PM', cover: '$5 cover' },
-        { date: '2026-02-20', bandName: 'Wes Jones Band', time: 'Doors 7 PM • Music 9 PM', cover: '$10 cover' },
-        { date: '2026-02-21', bandName: 'Wes Jones Band', time: 'Doors 7 PM • Music 9 PM', cover: '$10 cover' },
-        { date: '2026-02-26', bandName: 'JerKels', time: 'Dance Lesson 8 PM • Music 9 PM', cover: '$5 cover' },
-        { date: '2026-02-27', bandName: 'Country Lips', time: 'Doors 7 PM • Music 9 PM', cover: '$10 cover' },
-        { date: '2026-02-28', bandName: 'Country Lips', time: 'Doors 7 PM • Music 9 PM', cover: '$10 cover' },
-      ];
-
-      seedBtn.disabled = true;
-      seedBtn.textContent = 'Seeding...';
-
-      try {
-        const batch = db.batch();
-        seedData.forEach(show => {
-          const d = new Date(show.date + 'T00:00:00');
-          const ref = db.collection('shows').doc();
-          batch.set(ref, { ...show, weekday: WEEKDAYS[d.getDay()], badge: show.badge || null, badgeType: show.badgeType || null });
-        });
-        await batch.commit();
-        toast(`${seedData.length} shows seeded successfully`);
-        await loadShows();
-        updateDashboard();
-      } catch (err) {
-        toast('Error seeding: ' + err.message, 'error');
-      } finally {
-        seedBtn.textContent = 'Seed Feb 2026';
-        seedBtn.disabled = false;
-      }
-    });
-
-    // =============================================
-    // WEEKLY EVENTS MANAGEMENT
-    // =============================================
-    async function loadWeeklyEvents() {
-      try {
-        const snapshot = await db.collection('weeklyEvents').orderBy('sortOrder', 'asc').get();
-        allEvents = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-
-        // If no events in Firestore, seed defaults
-        if (allEvents.length === 0) {
-          await seedDefaultEvents();
-          return;
-        }
-
-        renderEventsGrid();
-      } catch (err) {
-        console.error('Error loading weekly events:', err);
-        $('#eventsGrid').innerHTML = `<div class="table-loading" style="color:var(--accent)">Error loading events: ${err.message}</div>`;
-      }
-    }
-
-    async function seedDefaultEvents() {
-      const defaults = [
-        { day: 'Monday', name: 'Line Dance Night', time: 'Practice 8 PM • Party 9 PM', description: 'Learn the moves then hit the floor. All levels welcome — our regulars love showing newcomers the ropes.', tag: 'Free', icon: '', sortOrder: 1 },
-        { day: 'Tuesday', name: 'Bluegrass Open Jam', time: '7:30 PM • Tequila Tuesday', description: 'Bring your instrument and join the jam. Banjos, fiddles, guitars — the more the merrier. Tequila specials all night.', tag: 'Free', icon: '', sortOrder: 2 },
-        { day: 'Wednesday', name: 'Karaoke Night', time: '9 PM – 1:30 AM • with DJ Forrest Gump', description: 'Grab the mic and channel your inner country star. Crown Apple specials to fuel the courage.', tag: 'Free', icon: '', sortOrder: 3 },
-        { day: 'Sunday', name: 'Open Mic Jam & Showcase', time: 'Artist Showcase 5–7 PM • Open Mic 7:30 PM', description: 'Bodacious Open Mic Jam with open dance floor. No cover — tips appreciated.', tag: 'Free', icon: '', sortOrder: 7 },
-      ];
-
-      try {
-        const batch = db.batch();
-        defaults.forEach(evt => {
-          const ref = db.collection('weeklyEvents').doc();
-          batch.set(ref, evt);
-        });
-        await batch.commit();
-        await loadWeeklyEvents();
-      } catch (err) {
-        console.error('Error seeding events:', err);
-      }
-    }
-
-    function renderEventsGrid() {
-      const grid = $('#eventsGrid');
-      if (allEvents.length === 0) {
-        grid.innerHTML = '<div class="table-empty"><p>No weekly events yet.</p></div>';
-        return;
-      }
-
-      // Sort by day order
-      const sorted = [...allEvents].sort((a, b) => (DAY_ORDER[a.day] || 99) - (DAY_ORDER[b.day] || 99));
-
-      grid.innerHTML = sorted.map(evt => `
-        <div class="event-card">
-          <div class="event-card-header">
-            <div class="event-card-day">${evt.icon ? evt.icon + ' ' : ''}${evt.day}</div>
-            <div class="event-card-actions">
-              <button class="btn btn-ghost btn-sm" onclick="editEvent('${evt.id}')">Edit</button>
-              <button class="btn btn-danger btn-sm" onclick="deleteEvent('${evt.id}', '${(evt.name || '').replace(/'/g, "\\'")}')">Delete</button>
-            </div>
-          </div>
-          <div class="event-card-name">${evt.name}</div>
-          <div class="event-card-time">${evt.time}</div>
-          <div class="event-card-desc">${evt.description || ''}</div>
-          ${evt.tag ? `<span class="event-card-tag">${evt.tag}</span>` : ''}
-        </div>
-      `).join('');
-    }
-
-    // --- Add Event ---
-    $('#addEventBtn').addEventListener('click', () => {
-      $('#eventFormTitle').textContent = 'Add Weekly Event';
-      $('#eventForm').reset();
-      $('#eventId').value = '';
-      openModal('eventModal');
-    });
-
-    // --- Edit Event ---
-    window.editEvent = async (id) => {
-      try {
-        const doc = await db.collection('weeklyEvents').doc(id).get();
-        if (!doc.exists) return toast('Event not found', 'error');
-        const evt = doc.data();
-
-        $('#eventFormTitle').textContent = 'Edit Weekly Event';
-        $('#eventId').value = id;
-        $('#eventDay').value = evt.day;
-        $('#eventName').value = evt.name;
-        $('#eventTime').value = evt.time;
-        $('#eventDesc').value = evt.description || '';
-        $('#eventTag').value = evt.tag || '';
-        $('#eventIcon').value = evt.icon || '';
-        openModal('eventModal');
-      } catch (err) {
-        toast('Error loading event: ' + err.message, 'error');
-      }
-    };
-
-    // --- Save Event ---
-    // --- Show form validation and submit ---
-    (function setupShowForm(){
-      const form = $('#showForm');
-      const submitBtn = $('#showForm button[type="submit"]');
-
-      function validShowData() {
-        const date = $('#showDate').value;
-        const band = ($('#showBand').value || '').trim();
-        const time = ($('#showTime').value || '').trim();
-        const cover = ($('#showCover').value || '').trim();
-        return date && band && time && cover;
-      }
-
-      form.querySelectorAll('input, select, textarea').forEach(el => {
-        el.addEventListener('input', () => {
-          submitBtn.disabled = !validShowData();
-        });
-      });
-
-      submitBtn.disabled = !validShowData();
-
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (!validShowData()) { toast('Please fill required fields', 'error'); return; }
-
-        const id = $('#showId').value;
-        const date = $('#showDate').value;
-        const d = new Date(date + 'T00:00:00');
-
-        const data = {
-          date,
-          weekday: WEEKDAYS[d.getDay()],
-          bandName: $('#showBand').value.trim(),
-          time: $('#showTime').value.trim(),
-          cover: $('#showCover').value.trim(),
-          badge: $('#showBadge').value.trim() || null,
-          badgeType: $('#showBadgeType').value || null
-        };
-
-        try {
-          submitBtn.disabled = true;
-          const prev = submitBtn.textContent;
-          submitBtn.textContent = id ? 'Updating...' : 'Saving...';
-
-          if (id) {
-            await db.collection('shows').doc(id).update(data);
-            toast('Show updated');
-          } else {
-            await db.collection('shows').add(data);
-            toast('Show added');
-          }
-          closeModal('showModal');
-          await loadShows();
-          updateDashboard();
-        } catch (err) {
-          toast('Error saving: ' + err.message, 'error');
-        } finally {
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Save Show';
-        }
-      });
-    })();
-      pendingDelete = { type: 'event', id };
-      $('#deleteMessage').innerHTML = `Are you sure you want to delete <strong>${name}</strong>? This cannot be undone.`;
-      openModal('deleteModal');
-    };
-
-    // --- Confirm Delete (shared) ---
-    $('#confirmDeleteBtn').addEventListener('click', async () => {
-      if (!pendingDelete) return;
-      const { type, id } = pendingDelete;
-
-      try {
-        if (type === 'show') {
-          await db.collection('shows').doc(id).delete();
-          toast('Show deleted');
-          await loadShows();
-        } else if (type === 'event') {
-          await db.collection('weeklyEvents').doc(id).delete();
-          toast('Event deleted');
-          await loadWeeklyEvents();
-        }
-        updateDashboard();
-      } catch (err) {
-        toast('Error deleting: ' + err.message, 'error');
-      } finally {
-        pendingDelete = null;
-        closeModal('deleteModal');
-      }
-    });
-
-    // =============================================
-    // DASHBOARD
-    // =============================================
-    function updateDashboard() {
-      const upcoming = allShows.filter(s => s.date >= todayStr());
-      const thisWeek = upcoming.filter(s => isInWeek(s.date));
-      const thisMonth = upcoming.filter(s => isInMonth(s.date));
-
-      $('#statTotal').textContent = upcoming.length;
-      $('#statWeek').textContent = thisWeek.length;
-      $('#statMonth').textContent = thisMonth.length;
-
-      if (upcoming.length > 0) {
-        const next = upcoming[0];
-        $('#statNext').textContent = next.bandName;
-        $('#statNextDate').textContent = `${getWeekday(next.date)}, ${next.date}`;
-      } else {
-        $('#statNext').textContent = '—';
-        $('#statNextDate').textContent = '';
-      }
-
-      // Dashboard week table
-      const weekShows = thisWeek.length > 0 ? thisWeek : upcoming.slice(0, 5);
-      if (weekShows.length === 0) {
-        $('#dashWeekBody').innerHTML = '<tr><td colspan="5" class="table-empty">No upcoming shows</td></tr>';
-      } else {
-        $('#dashWeekBody').innerHTML = weekShows.map(show => `
-          <tr>
-            <td>${show.date}</td>
-            <td class="cell-day">${getWeekday(show.date)}</td>
-            <td class="cell-band">${show.bandName}</td>
-            <td>${show.time}</td>
-            <td>${show.cover}</td>
-          </tr>
-        `).join('');
-      }
-    }
-
-  })();
-  </script>
+  <script type="module" src="js/admin.js"></script>
 </body>
 </html>

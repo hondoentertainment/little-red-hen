@@ -2,8 +2,8 @@
 // THE LITTLE RED HEN — Site Interactions
 // ============================================
 
-// Global function: apply reveal animations to dynamically rendered elements
-function applyRevealAnimations() {
+// Apply reveal animations to dynamically rendered elements
+export function applyRevealAnimations() {
   const revealElements = document.querySelectorAll(
     '.upcoming-week, .show-card, .schedule-card, .special-item, .visit-card, .visit-map'
   );
@@ -40,12 +40,12 @@ function applyRevealAnimations() {
 
   staggerGroups.forEach(group => {
     group.forEach((el, index) => {
-      el.style.transitionDelay = `${index * 0.08}s`;
+      el.style.transitionDelay = `${(index % 3) * 0.08}s`;
     });
   });
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+{
 
   // --- Navbar scroll behavior ---
   const navbar = document.getElementById('navbar');
@@ -69,6 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
     navToggle.addEventListener('click', () => {
       navToggle.classList.toggle('active');
       navMenu.classList.toggle('open');
+      navToggle.setAttribute('aria-expanded', String(navMenu.classList.contains('open')));
       document.body.style.overflow = navMenu.classList.contains('open') ? 'hidden' : '';
     });
 
@@ -77,6 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
       link.addEventListener('click', () => {
         navToggle.classList.remove('active');
         navMenu.classList.remove('open');
+        navToggle.setAttribute('aria-expanded', 'false');
         document.body.style.overflow = '';
       });
     });
@@ -124,10 +126,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Stagger stat cards
   document.querySelectorAll('.stat-card').forEach((el, index) => {
-    el.style.transitionDelay = `${index * 0.08}s`;
+    el.style.transitionDelay = `${(index % 3) * 0.08}s`;
   });
 
   // Apply reveal to any already-rendered dynamic elements
   applyRevealAnimations();
 
-});
+}

@@ -1,17 +1,13 @@
-const { devices } = require('@playwright/test');
+import { defineConfig, devices } from '@playwright/test';
 
-/** @type {import('@playwright/test').PlaywrightTestConfig} */
-module.exports = {
-  testDir: 'tests',
-  timeout: 30 * 1000,
+export default defineConfig({
+  testDir: 'tests/e2e',
+  forbidOnly: Boolean(process.env.CI),
   use: {
     baseURL: 'http://localhost:8000',
-    headless: true,
-    viewport: { width: 1280, height: 720 },
+    // Set CHROMIUM_PATH to use a browser that is already installed.
+    launchOptions: { executablePath: process.env.CHROMIUM_PATH || undefined },
   },
-  webServer: {
-    command: 'npx http-server ./ -p 8000',
-    url: 'http://localhost:8000',
-    reuseExistingServer: !process.env.CI,
-  },
-};
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  webServer: { command: 'npm start', url: 'http://localhost:8000', reuseExistingServer: !process.env.CI },
+});
