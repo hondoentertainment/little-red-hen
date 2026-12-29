@@ -118,6 +118,19 @@ export function groupByWeek(listings, today) {
 export const escapeHtml = (value) =>
   String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
+/** The first clock time, other than when the cover charge starts, in text such as "5–7 PM" or "Doors 7:30 PM", as "HH:MM". Empty when there is none. */
+export function startOf(text) {
+  const match = /(\d{1,2})(?::(\d{2}))?\s*(?:[–-]\s*(\d{1,2})(?::\d{2})?\s*)?(AM|PM)\b/i.exec(
+    String(text ?? '').replace(/\bcover (from|after|starts)\b[^•]*/gi, ''),
+  );
+  if (!match || match[1] < 1 || match[1] > 12) return '';
+  const [, hour, minutes = '00', endHour, half] = match;
+  let afternoon = half.toUpperCase() === 'PM';
+  // In "11–1 AM" the AM belongs to the end; the start is on the other side of twelve.
+  if (endHour && Number(hour) % 12 > Number(endHour) % 12) afternoon = !afternoon;
+  return `${String((Number(hour) % 12) + (afternoon ? 12 : 0)).padStart(2, '0')}:${minutes}`;
+}
+
 const icsText = (value) => value.replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n');
 
 /** A calendar file: timed when the start is known, otherwise an all-day entry. */

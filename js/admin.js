@@ -1,5 +1,5 @@
 // Admin panel: sign in, then manage booked shows and weekly events.
-import { barDay, escapeHtml, filterListings, seattleNow, weekdayOf } from './nights.js';
+import { barDay, escapeHtml, filterListings, seattleNow, startOf, weekdayOf } from './nights.js';
 import { WEEKLY } from './venue.js';
 import { isConfigured, openAuth, openStore } from './store.js';
 
@@ -60,6 +60,8 @@ function render() {
       <td><div class="cell-actions">${actions('shows', show.id, show.bandName)}</div></td>
     </tr>`).join('');
 
+  // Saved events replace the whole built-in week, so a single one must not be added on its own.
+  $('#addWeekly').hidden = state.events.length === 0;
   $('#eventsGrid').innerHTML = state.events.length
     ? [...state.events].sort((a, b) => DAY_ORDER[a.day] - DAY_ORDER[b.day]).map((event) => `
       <div class="event-card">
@@ -96,7 +98,11 @@ const FORMS = {
     form: '#eventForm', modal: 'eventModal', title: '#eventFormTitle', id: '#eventId', label: 'Weekly Event',
     fields: { day: '#eventDay', name: '#eventName', time: '#eventTime', description: '#eventDesc', tag: '#eventTag' },
     list: () => state.events,
-    extra: (data) => ({ sortOrder: DAY_ORDER[data.day] }),
+    // Calendar files need the start on its own. An untouched time keeps the start it had.
+    extra: (data, before) => ({
+      sortOrder: DAY_ORDER[data.day],
+      starts: before?.starts && before.time === data.time ? before.starts : startOf(data.time),
+    }),
   },
 };
 
@@ -110,14 +116,14 @@ function openForm(kind, id = '') {
   openModal(modal);
 }
 
-for (const [kind, { form, modal, id, label, fields, extra }] of Object.entries(FORMS)) {
+for (const [kind, { form, modal, id, label, fields, extra, list }] of Object.entries(FORMS)) {
   $(form).addEventListener('submit', async (event) => {
     event.preventDefault();
     const data = Object.fromEntries(Object.entries(fields).map(([name, selector]) => [name, $(selector).value.trim() || null]));
     const button = $(form).querySelector('[type="submit"]');
     button.disabled = true;
     try {
-      await store.save(kind, $(id).value, { ...data, ...extra(data) });
+      await store.save(kind, $(id).value, { ...data, ...extra(data, list().find((item) => item.id === $(id).value)) });
       closeModal(modal);
       toast(`${label} saved`);
       await load();
@@ -155,9 +161,7 @@ document.addEventListener('click', async (event) => {
   if (target.id === 'importWeekly') {
     target.disabled = true;
     try {
-      for (const { starts: _starts, ...weekly } of WEEKLY) {
-        await store.save('weeklyEvents', '', { ...weekly, tag: null, sortOrder: DAY_ORDER[weekly.day] });
-      }
+      await store.addAll('weeklyEvents', WEEKLY.map((weekly) => ({ ...weekly, tag: null, sortOrder: DAY_ORDER[weekly.day] })));
     } catch (error) {
       toast(`Could not copy the schedule: ${error.message}`, 'error');
     }

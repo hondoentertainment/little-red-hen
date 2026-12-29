@@ -51,6 +51,9 @@
       min-height: 100vh;
     }
 
+    /* `display` below would otherwise win over the hidden attribute. */
+    [hidden] { display: none !important; }
+
     /* --- Login Screen --- */
     .login-screen {
       display: flex;
@@ -1016,7 +1019,7 @@
         <div class="page-header">
           <h1>Weekly Events</h1>
           <div class="page-header-actions">
-            <button type="button" data-add="weeklyEvents" class="btn btn-sm btn-primary">+ Add Event</button>
+            <button type="button" data-add="weeklyEvents" id="addWeekly" hidden class="btn btn-sm btn-primary">+ Add Event</button>
           </div>
         </div>
         <p style="color:var(--text-muted);margin-bottom:20px;font-size:14px;">Recurring weekly events displayed on the public site. These repeat every week automatically.</p>
