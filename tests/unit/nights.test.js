@@ -78,7 +78,7 @@ test('the page HTML shows the same weekly schedule as venue.js', () => {
 test('reads the first start time out of schedule text', () => {
   const cases = {
     '7:30 PM • Tequila Tuesday': '19:30', 'Artist showcase 5–7 PM': '17:00', '9 PM – 1:30 AM': '21:00',
-    '11–1 AM': '23:00', '11-2 PM': '11:00', '12 PM': '12:00', '12 AM': '00:00', 'Late': '',
+    '11–1 AM': '23:00', '11-2 PM': '11:00', '12 PM': '12:00', '12 AM': '00:00', 'Cover from 7 PM • Band 9 PM': '21:00', 'Late': '',
   };
   for (const [text, start] of Object.entries(cases)) assert.equal(startOf(text), start, text);
   assert.equal(startOf(null), '');

@@ -118,9 +118,11 @@ export function groupByWeek(listings, today) {
 export const escapeHtml = (value) =>
   String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-/** The first clock time in text such as "5–7 PM" or "Doors 7:30 PM", as "HH:MM". Empty when there is none. */
+/** The first clock time, other than when the cover charge starts, in text such as "5–7 PM" or "Doors 7:30 PM", as "HH:MM". Empty when there is none. */
 export function startOf(text) {
-  const match = /(\d{1,2})(?::(\d{2}))?\s*(?:[–-]\s*(\d{1,2})(?::\d{2})?\s*)?(AM|PM)\b/i.exec(text ?? '');
+  const match = /(\d{1,2})(?::(\d{2}))?\s*(?:[–-]\s*(\d{1,2})(?::\d{2})?\s*)?(AM|PM)\b/i.exec(
+    String(text ?? '').split('•').filter((part) => !/\bcover\b/i.test(part)).join('•'),
+  );
   if (!match || match[1] < 1 || match[1] > 12) return '';
   const [, hour, minutes = '00', endHour, half] = match;
   let afternoon = half.toUpperCase() === 'PM';
