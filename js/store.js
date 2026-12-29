@@ -21,6 +21,12 @@ export async function openStore() {
     listWeekly: async () => rows(await fs.getDocs(fs.collection(db, 'weeklyEvents'))),
     save: (kind, id, data) =>
       id ? fs.updateDoc(fs.doc(db, kind, id), data) : fs.addDoc(fs.collection(db, kind), data),
+    /** All or nothing, so a dropped connection cannot leave half a list. */
+    addAll: (kind, records) => {
+      const batch = fs.writeBatch(db);
+      for (const record of records) batch.set(fs.doc(fs.collection(db, kind)), record);
+      return batch.commit();
+    },
     remove: (kind, id) => fs.deleteDoc(fs.doc(db, kind, id)),
   };
 }

@@ -22,6 +22,7 @@ const fakeStore = `
       if (id) Object.assign(data[kind].find((r) => r.id === id), record);
       else data[kind].push({ id: String(Math.random()), ...record });
     },
+    addAll: async (kind, records) => { for (const r of records) data[kind].push({ id: String(Math.random()), ...r }); },
     remove: async (kind, id) => { data[kind] = data[kind].filter((r) => r.id !== id); },
   });
   export const openAuth = async () => ({
@@ -48,6 +49,7 @@ test('shows tonight and the coming nights with no database', async ({ page }) =>
 });
 
 test('search, filter and open a night', async ({ page }) => {
+  const errors = watchErrors(page);
   await page.goto('/');
   await page.getByLabel('Search shows').fill('karaoke');
   await expect(page.locator('.show-card')).toHaveCount(3);
@@ -57,6 +59,10 @@ test('search, filter and open a night', async ({ page }) => {
   const dialog = page.getByRole('dialog', { name: 'Karaoke Night' });
   await expect(dialog).toContainText('Wednesday, Dec 30, 2026');
   await expect(dialog.getByRole('link', { name: 'Add to calendar' })).toHaveAttribute('download', 'little-red-hen-2026-12-30.ics');
+  const download = page.waitForEvent('download');
+  await dialog.getByRole('link', { name: 'Add to calendar' }).click();
+  expect((await download).suggestedFilename()).toBe('little-red-hen-2026-12-30.ics');
+  expect(errors).toEqual([]);
   await page.keyboard.press('Escape');
   await expect(page.locator('.show-card')).toBeFocused();
 });
@@ -88,12 +94,15 @@ test('admin explains when sign-in is not set up', async ({ page }) => {
 test('admin can sign in, then add, edit and delete a show', async ({ page }) => {
   await useFakeStore(page);
   await page.goto('/admin.html');
+  await expect(page.locator('#appLayout')).toBeHidden();
   await page.getByLabel('Email').fill('staff@example.com');
   await page.getByLabel('Password').fill('wrong');
   await page.getByRole('button', { name: 'Sign In' }).click();
   await expect(page.getByText('did not work')).toBeVisible();
   await page.getByLabel('Password').fill('correct');
   await page.getByRole('button', { name: 'Sign In' }).click();
+
+  await expect(page.locator('#loginScreen')).toBeHidden();
 
   await page.getByRole('button', { name: 'Upcoming Shows' }).click();
   await page.getByRole('button', { name: '+ Add Show' }).first().click();
@@ -114,6 +123,22 @@ test('admin can sign in, then add, edit and delete a show', async ({ page }) => 
   await expect(page.locator('#showsBody tr')).toHaveCount(1);
 
   await page.getByRole('button', { name: 'Weekly Events' }).click();
+  await expect(page.locator('#addWeekly')).toBeHidden();
   await page.getByRole('button', { name: 'Copy the built-in schedule' }).click();
   await expect(page.locator('.event-card')).toHaveCount(7);
+  await expect(page.locator('#addWeekly')).toBeVisible();
+
+  // Friday's text starts with the cover charge time; its start stays 9 PM unless the time is edited.
+  const saved = () => page.evaluate(async () => (await (await import('/js/store.js')).openStore()).listWeekly());
+  const friday = async () => (await saved()).find((event) => event.day === 'Friday');
+  const editFriday = async (label, value) => {
+    await page.locator('.event-card', { hasText: 'Friday' }).getByRole('button', { name: 'Edit' }).click();
+    await page.locator('#eventModal').getByLabel(label).fill(value);
+    await page.locator('#eventForm [type="submit"]').click();
+    await expect(page.locator('#eventModal')).not.toHaveClass(/open/);
+  };
+  await editFriday('Description', 'Two bands tonight.');
+  expect(await friday()).toMatchObject({ description: 'Two bands tonight.', starts: '21:00' });
+  await editFriday('Time', 'Band 8:30 PM');
+  expect((await friday()).starts).toBe('20:30');
 });

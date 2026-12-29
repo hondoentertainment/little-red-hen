@@ -13,6 +13,7 @@ const today = barDay(now);
 const filters = { filter: 'all', query: '', today };
 let listings = [];
 let opener = null;
+let calendarUrl = '';
 
 const badge = (entry, base) => {
   if (entry.date === today) return `<span class="${base} ${base}--tonight">Tonight</span>`;
@@ -92,7 +93,10 @@ function openNight(id, trigger) {
   $('#showModalBadge').hidden = !entry.badge;
   $('#showModalNote').hidden = !entry.regular;
   const link = $('#showModalCalendar');
-  link.href = `data:text/calendar;charset=utf-8,${encodeURIComponent(toIcs(entry))}`;
+  // A blob, because phones ignore the file name on a data: address.
+  URL.revokeObjectURL(calendarUrl);
+  calendarUrl = URL.createObjectURL(new Blob([toIcs(entry)], { type: 'text/calendar' }));
+  link.href = calendarUrl;
   link.download = `little-red-hen-${entry.date}.ics`;
   opener = trigger;
   $('#showModal').showModal();
