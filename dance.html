@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Practice your steps | The Little Red Hen</title>
+  <meta name="description" content="Learn the two-step, Electric Slide, country waltz and swing at home: footprints that move to the beat, at any speed.">
+  <meta name="theme-color" content="#1c1412">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;500;600;700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='28' fill='%23b91c1c'%3E%E2%98%85%3C/text%3E%3C/svg%3E">
+  <meta property="og:title" content="Practice your steps before the dance floor">
+  <meta property="og:description" content="Footprints that move to the beat, at any speed.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="dance.css">
+</head>
+<body class="dance-page">
+  <header class="dance-top">
+    <a href="index.html" class="nav-logo"><span class="logo-icon">&#9733;</span> <span class="logo-text">Little Red Hen</span></a>
+    <a href="index.html#weekly">Weekly nights</a>
+  </header>
+  <main class="dance-main">
+    <h1>Practice your steps</h1>
+    <p class="dance-intro">Follow the feet at home, then bring it to <a href="index.html#weekly">Line Dance Monday or the Thursday two-step lessons</a>.</p>
+
+    <div class="dance-choices" id="dances" role="group" aria-label="Dance"></div>
+    <div class="dance-choices dance-choices--small" id="roles" role="group" aria-label="Your part">
+      <button type="button" class="dance-choice" data-role="lead">Leading</button>
+      <button type="button" class="dance-choice" data-role="follow">Following</button>
+    </div>
+    <p id="danceAbout"></p>
+
+    <div class="dance-layout">
+      <div>
+        <div class="dance-floor">
+          <svg viewBox="-130 -105 260 210" role="img" aria-label="Footprints seen from above. The steps are listed in words on this page.">
+            <defs>
+              <pattern id="boards" width="46" height="138" patternUnits="userSpaceOnUse">
+                <rect width="46" height="138" fill="#7a4a2a"/>
+                <path d="M0 0V138M0 40H46" stroke="#5c3519" stroke-width="1.5"/>
+              </pattern>
+              <path id="shoe" d="M0-23c8 0 11 8 10 17-1 7-3 10-3 15 0 8-2 14-7 14s-7-6-7-14c0-5-2-8-3-15-1-9 2-17 10-17z"/>
+            </defs>
+            <g id="floorWorld">
+              <rect x="-20000" y="-20000" width="40000" height="40000" fill="url(#boards)"/>
+              <g id="footL" class="shoe"><use href="#shoe"/><text y="2">L</text></g>
+              <g id="footR" class="shoe shoe--right"><use href="#shoe"/><text y="2">R</text></g>
+            </g>
+          </svg>
+          <p class="dance-cue" aria-hidden="true"><span id="cueSay"></span><span id="cueFoot"></span></p>
+        </div>
+        <div class="dance-pads" id="pads">
+          <button type="button" data-foot="L">Left foot</button>
+          <button type="button" data-foot="R">Right foot</button>
+        </div>
+        <p class="dance-result" id="testResult" role="status" hidden></p>
+      </div>
+
+      <div class="dance-side">
+        <div class="dance-buttons">
+          <button type="button" class="btn btn-primary" id="playButton">Start</button>
+          <button type="button" class="btn dance-test" id="testButton">Test my timing</button>
+        </div>
+        <p class="dance-hint">In the test, tap the two pads, or the left and right arrow keys, as each foot lands.</p>
+        <label class="dance-tempo" for="tempo">Speed <output id="tempoValue" for="tempo"></output></label>
+        <input type="range" id="tempo" min="60" max="210" step="1">
+        <div class="dance-buttons">
+          <button type="button" class="dance-choice" id="tapTempo">Tap along to a song</button>
+          <label class="dance-sound"><input type="checkbox" id="sound" checked> Click sound</label>
+        </div>
+        <h2>The steps</h2>
+        <ol id="stepList" class="dance-steps"></ol>
+        <p class="dance-hint">These are common basic versions. The teacher at the bar may count or start them differently, so go with the room.</p>
+      </div>
+    </div>
+    <noscript><p>The practice floor needs JavaScript.</p></noscript>
+  </main>
+  <script type="module" src="js/dance.js"></script>
+</body>
+</html>

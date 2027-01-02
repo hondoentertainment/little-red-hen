@@ -58,6 +58,12 @@ function renderGrid() {
   applyRevealAnimations();
 }
 
+/** Nights with a lesson link to the practice page. */
+function practiceLink(name) {
+  const [, id, label] = [[/line danc/i, 'electric-slide', 'Electric Slide'], [/two.?step/i, 'two-step', 'two-step']].find(([words]) => words.test(name)) ?? [];
+  return id ? `<a class="schedule-practice" href="dance.html#${id}">Practice the ${label}</a>` : '';
+}
+
 function renderWeekly(events) {
   $('.schedule-grid').innerHTML = events.map((event) => `
     <div class="schedule-card">
@@ -65,7 +71,7 @@ function renderWeekly(events) {
       <div class="schedule-event">
         <h3>${escapeHtml(event.name)}</h3>
         <p class="schedule-time">${escapeHtml(event.time)}</p>
-        <p class="schedule-desc">${escapeHtml(event.description)}</p>
+        <p class="schedule-desc">${escapeHtml(event.description)}</p>${practiceLink(event.name)}
       </div>
       ${event.tag ? `<div class="schedule-tag">${escapeHtml(event.tag)}</div>` : ''}
     </div>`).join('');
@@ -122,6 +128,9 @@ document.querySelectorAll('.filter-btn').forEach((button) =>
     renderGrid();
   }),
 );
+
+// webcal: asks the calendar app to subscribe, so a changed schedule reaches people who added it.
+$('#subscribe').href = new URL('weekly.ics', location.href).href.replace(/^https?:/, 'webcal:');
 
 const status = openStatus(now);
 $('#openStatus').textContent = status.text;

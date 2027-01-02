@@ -133,24 +133,43 @@ export function startOf(text) {
 
 const icsText = (value) => value.replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n');
 
-/** A calendar file: timed when the start is known, otherwise an all-day entry. */
-export function toIcs(entry, stamp = new Date()) {
+const calendar = (events, extra = []) =>
+  [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Little Red Hen//Nights//EN', ...extra,
+    'BEGIN:VTIMEZONE', `TZID:${TIME_ZONE}`,
+    'BEGIN:DAYLIGHT', 'DTSTART:20070311T020000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU', 'TZOFFSETFROM:-0800', 'TZOFFSETTO:-0700', 'END:DAYLIGHT',
+    'BEGIN:STANDARD', 'DTSTART:20071104T020000', 'RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU', 'TZOFFSETFROM:-0700', 'TZOFFSETTO:-0800', 'END:STANDARD',
+    'END:VTIMEZONE', ...events.flat(), 'END:VCALENDAR', '',
+  ].join('\r\n');
+
+const calendarEvent = (entry, stamp, extra = []) => {
   const day = entry.date.replaceAll('-', '');
   const start = entry.starts
     ? [`DTSTART;TZID=${TIME_ZONE}:${day}T${entry.starts.replace(':', '')}00`, 'DURATION:PT3H']
     : [`DTSTART;VALUE=DATE:${day}`];
   return [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Little Red Hen//Nights//EN',
-    'BEGIN:VTIMEZONE', `TZID:${TIME_ZONE}`,
-    'BEGIN:DAYLIGHT', 'DTSTART:20070311T020000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU', 'TZOFFSETFROM:-0800', 'TZOFFSETTO:-0700', 'END:DAYLIGHT',
-    'BEGIN:STANDARD', 'DTSTART:20071104T020000', 'RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU', 'TZOFFSETFROM:-0700', 'TZOFFSETTO:-0800', 'END:STANDARD',
-    'END:VTIMEZONE',
     'BEGIN:VEVENT', `UID:${entry.id}@little-red-hen`,
     `DTSTAMP:${stamp.toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`,
-    ...start,
+    ...start, ...extra,
     `SUMMARY:${icsText(`${entry.name} at The Little Red Hen`)}`,
     `DESCRIPTION:${icsText([entry.time, entry.cover].filter(Boolean).join(' • '))}`,
     `LOCATION:${icsText(ADDRESS)}`,
-    'END:VEVENT', 'END:VCALENDAR', '',
-  ].join('\r\n');
+    'END:VEVENT',
+  ];
+};
+
+/** A calendar file: timed when the start is known, otherwise an all-day entry. */
+export const toIcs = (entry, stamp = new Date()) => calendar([calendarEvent(entry, stamp)]);
+
+/** Every weekly regular, repeating, as one calendar people can subscribe to. `npm run calendar` writes it to weekly.ics. */
+export function weeklyIcs(weekly = WEEKLY) {
+  const monday = '2026-12-28'; // any past Monday: each night repeats from there
+  const events = weekly.map((event) => {
+    const offset = (WEEKDAYS.indexOf(event.day) + 6) % 7;
+    return calendarEvent(
+      { ...event, id: `every-${event.day.toLowerCase()}`, date: addDays(monday, offset), time: `${event.time}. Holidays can change it, so call ahead.` },
+      new Date(`${monday}T00:00:00Z`), ['RRULE:FREQ=WEEKLY'],
+    );
+  });
+  return calendar(events, ['X-WR-CALNAME:The Little Red Hen', 'REFRESH-INTERVAL;VALUE=DURATION:P1D']);
 }

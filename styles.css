@@ -1775,3 +1775,17 @@ button.hero-show {
 .footer-bottom a {
   color: inherit;
 }
+
+
+.schedule-practice {
+  display: inline-block;
+  padding: 10px 0;
+  color: var(--red-700);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+#weekly .section-intro a {
+  color: var(--red-700);
+  text-decoration: underline;
+}

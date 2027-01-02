@@ -6,7 +6,8 @@ It works with no database. The weekly schedule fills every night by itself, so t
 
 - **Open now** and **tonight** follow Seattle time, including the hours after midnight.
 - **Search and filters** by tonight, week or month.
-- **Add to calendar** for any night.
+- **Learn to dance** at `/dance.html`: footprints that move to the beat for the two-step, Electric Slide, waltz and swing, leading or following, at any speed, with a timing test.
+- **Add to calendar** for any night, or subscribe to all seven weekly nights.
 - **Admin page** at `/admin.html` for shows and weekly events, once turned on.
 
 ## Run it
@@ -22,7 +23,7 @@ There is no build step. Install the test browser once with `npx playwright insta
 
 ## Change the facts
 
-Hours, address and the weekly schedule are in [`js/venue.js`](js/venue.js). They were checked against [the bar's own site](https://www.littleredhenseattle.com/) on December 28, 2026. The same weekly list is in `index.html` for visitors without JavaScript, and a test fails if the two differ. Happy hour and the hours in "Plan Your Visit" are in `index.html`.
+Hours, address and the weekly schedule are in [`js/venue.js`](js/venue.js). They were checked against [the bar's own site](https://www.littleredhenseattle.com/) on December 28, 2026. The same weekly list is in `index.html` for visitors without JavaScript, and a test fails if the two differ. Run `npm run calendar` afterwards to rewrite `weekly.ics`. Happy hour and the hours in "Plan Your Visit" are in `index.html`.
 
 ## Turn on the admin page
 
@@ -39,6 +40,9 @@ Hours, address and the weekly schedule are in [`js/venue.js`](js/venue.js). They
 | `js/venue.js` | Facts about the bar |
 | `js/nights.js` | Dates, listings, calendar files |
 | `js/shows.js` | Public listings |
+| `js/dances.js` | The dances: where each foot goes, and timing scores |
+| `js/dance.js` | Practice page |
+| `weekly.ics` | Calendar people subscribe to, written by `npm run calendar` |
 | `js/admin.js` | Admin page |
 | `js/store.js` | The only code that talks to Firebase |
 
