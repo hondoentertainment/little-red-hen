@@ -1,0 +1,91 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Little Red Hen//Nights//EN
+X-WR-CALNAME:The Little Red Hen
+REFRESH-INTERVAL;VALUE=DURATION:P1D
+BEGIN:VTIMEZONE
+TZID:America/Los_Angeles
+BEGIN:DAYLIGHT
+DTSTART:20070311T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU
+TZOFFSETFROM:-0800
+TZOFFSETTO:-0700
+END:DAYLIGHT
+BEGIN:STANDARD
+DTSTART:20071104T020000
+RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU
+TZOFFSETFROM:-0700
+TZOFFSETTO:-0800
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:every-monday@little-red-hen
+DTSTAMP:20261228T000000Z
+DTSTART;TZID=America/Los_Angeles:20261228T200000
+DURATION:PT3H
+RRULE:FREQ=WEEKLY
+SUMMARY:Line Dance Party at The Little Red Hen
+DESCRIPTION:Practice 8 PM • Party 9 PM. Holidays can change it\, so call ahead.
+LOCATION:7115 Woodlawn Ave NE\, Seattle\, WA 98115
+END:VEVENT
+BEGIN:VEVENT
+UID:every-tuesday@little-red-hen
+DTSTAMP:20261228T000000Z
+DTSTART;TZID=America/Los_Angeles:20261229T193000
+DURATION:PT3H
+RRULE:FREQ=WEEKLY
+SUMMARY:Bluegrass Jam at The Little Red Hen
+DESCRIPTION:7:30 PM • Tequila Tuesday. Holidays can change it\, so call ahead.
+LOCATION:7115 Woodlawn Ave NE\, Seattle\, WA 98115
+END:VEVENT
+BEGIN:VEVENT
+UID:every-wednesday@little-red-hen
+DTSTAMP:20261228T000000Z
+DTSTART;TZID=America/Los_Angeles:20261230T210000
+DURATION:PT3H
+RRULE:FREQ=WEEKLY
+SUMMARY:Karaoke Night at The Little Red Hen
+DESCRIPTION:9 PM – 1:30 AM • with DJ Forrest Gump. Holidays can change it\, so call ahead.
+LOCATION:7115 Woodlawn Ave NE\, Seattle\, WA 98115
+END:VEVENT
+BEGIN:VEVENT
+UID:every-thursday@little-red-hen
+DTSTAMP:20261228T000000Z
+DTSTART;TZID=America/Los_Angeles:20261231T190000
+DURATION:PT3H
+RRULE:FREQ=WEEKLY
+SUMMARY:Two-Step Lessons & Live Band at The Little Red Hen
+DESCRIPTION:Intermediate 7 PM • Beginner 8 PM • Band 9 PM. Holidays can change it\, so call ahead.
+LOCATION:7115 Woodlawn Ave NE\, Seattle\, WA 98115
+END:VEVENT
+BEGIN:VEVENT
+UID:every-friday@little-red-hen
+DTSTAMP:20261228T000000Z
+DTSTART;TZID=America/Los_Angeles:20270101T210000
+DURATION:PT3H
+RRULE:FREQ=WEEKLY
+SUMMARY:Weekend Live Music at The Little Red Hen
+DESCRIPTION:Cover from 7 PM • Band 9 PM. Holidays can change it\, so call ahead.
+LOCATION:7115 Woodlawn Ave NE\, Seattle\, WA 98115
+END:VEVENT
+BEGIN:VEVENT
+UID:every-saturday@little-red-hen
+DTSTAMP:20261228T000000Z
+DTSTART;TZID=America/Los_Angeles:20270102T210000
+DURATION:PT3H
+RRULE:FREQ=WEEKLY
+SUMMARY:Weekend Live Music at The Little Red Hen
+DESCRIPTION:Cover from 7 PM • Band 9 PM. Holidays can change it\, so call ahead.
+LOCATION:7115 Woodlawn Ave NE\, Seattle\, WA 98115
+END:VEVENT
+BEGIN:VEVENT
+UID:every-sunday@little-red-hen
+DTSTAMP:20261228T000000Z
+DTSTART;TZID=America/Los_Angeles:20270103T170000
+DURATION:PT3H
+RRULE:FREQ=WEEKLY
+SUMMARY:Open Mic Jam & Showcase at The Little Red Hen
+DESCRIPTION:Artist showcase 5–7 PM • Open mic 7:30 PM. Holidays can change it\, so call ahead.
+LOCATION:7115 Woodlawn Ave NE\, Seattle\, WA 98115
+END:VEVENT
+END:VCALENDAR
